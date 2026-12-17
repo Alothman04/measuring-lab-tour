@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>تحدي خبراء القياس: لعبة المسار الثالث</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(#dff3ff,#fff6dc);min-height:100vh;color:#1a2b3c;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:20px;line-height:1.6}
+header{background:linear-gradient(90deg,#0b4f8a,#1796c9);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+header h1{margin:0;font-size:21px}
+.pts{background:#f2a900;color:#1a1a1a;border-radius:20px;padding:2px 14px;font-weight:bold;white-space:nowrap}
+#mute{width:46px;min-height:46px;padding:0;border-radius:50%;background:#fff;color:#0b4f8a;border:0;font-size:22px;flex:none;box-shadow:none}
+main{max-width:760px;margin:0 auto;padding:10px}
+.card{background:#fff;border:3px solid #bfe3f5;border-radius:18px;padding:16px;margin-top:10px;box-shadow:0 5px 0 #bfe3f5}
+.bar{height:14px;background:#d4e8f3;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb703,#ff6b6b);width:0;transition:width .4s}
+#cvw{position:relative;border-radius:18px;overflow:hidden;border:3px solid #8fd3f0;margin-top:10px;height:min(52vh,430px);min-height:300px;background:#bfe9ff;touch-action:none}
+#cvw canvas{display:block;width:100%;height:100%;touch-action:none}
+#tag{position:absolute;top:8px;right:8px;background:#ffffffd9;border-radius:12px;padding:2px 12px;font-size:17px;font-weight:bold}
+#legend{position:absolute;bottom:8px;right:8px;left:8px;text-align:center;font-size:16px;background:#fff9;border-radius:10px;padding:0 8px}
+.q{font-size:22px;font-weight:bold;margin:0 0 8px}
+.key{background:#fff4c9;border-radius:10px;padding:6px 12px;font-size:18px;margin:8px 0}
+button{font:inherit;font-weight:bold;min-height:58px;padding:8px 18px;border-radius:16px;border:0;background:#0b8f5a;color:#fff;cursor:pointer;width:100%;box-shadow:0 5px 0 #06603d;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #06603d}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:4px solid #f2a900;outline-offset:2px}
+.row{display:grid;gap:10px;margin-top:8px}
+.row.two{grid-template-columns:1fr 1fr}
+.o0{background:#ff7a59;box-shadow:0 5px 0 #c24a2b}.o1{background:#7a5cff;box-shadow:0 5px 0 #4a34c2}.o2{background:#0b9fc9;box-shadow:0 5px 0 #06708f}.o3{background:#e0a200;box-shadow:0 5px 0 #a07300;color:#1a1a1a}
+button.good{background:#1b9a4a!important;box-shadow:0 5px 0 #0d6b31!important;outline:4px solid #7be39d;color:#fff!important}
+button.bad{background:#999!important;box-shadow:none!important;text-decoration:line-through}
+.hold{background:#1796c9;box-shadow:0 5px 0 #0b6a91;user-select:none;-webkit-user-select:none;touch-action:none}
+.fb{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:19px}
+.fb.ok{background:#e6f8ec;border:3px solid #1b9a4a}.fb.no{background:#fff0dc;border:3px solid #e08a00}
+.fb .m{font-size:42px;line-height:1}.fb h3{margin:0;font-size:20px}
+.stars{font-size:46px;text-align:center;letter-spacing:6px;color:#f2a900}.stars .off{color:#cfd6dd}
+.big{font-size:28px;font-weight:bold;text-align:center;margin:4px 0}
+.center{text-align:center}.hide{display:none!important}
+ol li,ul li{margin-bottom:4px}
+.cf{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall 2.2s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#err{color:#b00;font-size:16px}
+</style>
+</head>
+<body>
+<header><h1>🏆 تحدي خبراء القياس</h1><span class="pts" id="pts">0 نقطة</span><button id="mute" aria-label="الصوت">🔊</button></header>
+<main>
+<section id="start" class="card">
+<p class="center" style="font-size:64px;margin:0">🦉🔬</p>
+<p class="big">أهلًا بك يا بطل القياس!</p>
+<p>أنا البومة الحكيمة، وسأكون معك. ثلاث مراحل في مختبر ثلاثي الأبعاد، وفي كل مرحلة 4 تحديات:</p>
+<ol><li>حجم الحجر: أسقط الحجر في الكأس، واصبّ الماء بنفسك.</li><li>ميزان الحرارة: حرّك السائل الأحمر واقرأ الحرارة.</li><li>الأداة والوحدة: اضغط الأداة الصحيحة واختر وحدتها.</li></ol>
+<p>الإجابة الصحيحة من أول محاولة = <b>10 نقاط</b>، ومن الثانية = <b>5 نقاط</b>. اجمع <b>70%</b> أو أكثر لتنال شارة «خبير القياس». 🌟</p>
+<p style="font-size:17px">💡 يمكنك تدوير المشهد بسحب الخلفية بإصبعك. في اللعبة مؤثرات صوتية، ويمكنك كتمها من الزر 🔊.</p>
+<div class="row"><button id="go" class="o0">ابدأ التحدي 🚀</button></div>
+<div id="err"></div>
+</section>
+<section id="intro" class="card hide"><div class="big" id="inT"></div><div id="inB"></div><div class="row"><button id="inGo" class="o2">ابدأ المرحلة ▶</button></div></section>
+<section id="play" class="hide">
+<div class="bar" style="margin-top:10px"><i id="fill"></i></div>
+<div id="cvw"><span id="tag"></span><span id="legend"></span></div>
+<div class="card" style="margin-top:8px">
+<div class="q" id="qt"></div><div id="keyb"></div>
+<div id="ctl"></div>
+<div id="fb"></div>
+<div class="row hide" id="nx"><button id="next" class="o2">التالي ⏭</button></div>
+</div>
+</section>
+<section id="stEnd" class="card hide"><div class="big" id="seT"></div><div class="stars" id="seS"></div><p class="center" id="seM"></p><div class="row"><button id="seGo" class="o1"></button></div></section>
+<section id="res" class="card hide"><div id="badge" class="center"></div><div class="big" id="sc"></div><div class="stars" id="allS"></div><p class="center" id="msg"></p><div class="row"><button id="again" class="o0">العب مرة أخرى 🔁</button></div></section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+/* ===== الصوت: مؤثرات مولّدة بـ WebAudio، بلا موسيقى ===== */
+let AC,muted=false,nbuf;
+const ac=()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;nbuf=AC.createBuffer(1,n,n);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume();return AC};
+function tone(f,d,type='sine',v=.2,t0=0,f2){if(muted)return;const a=ac(),t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,fq,v=.25,t0=0){if(muted)return;const a=ac(),t=a.currentTime+t0,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf;f.type='bandpass';f.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.02)}
+let pourN;
+const pourOn=()=>{if(muted||pourN)return;const a=ac();const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf;s.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=.6;g.gain.value=.12;s.connect(f).connect(g).connect(a.destination);s.start();pourN=s};
+const pourOff=()=>{if(pourN){try{pourN.stop()}catch(e){}pourN=null}};
+const SFX={click:()=>tone(620,.07,'square',.07),pop:()=>tone(380,.12,'sine',.22,0,900),splash:()=>{noise(.4,1100,.35);tone(320,.25,'sine',.12,0,110)},
+good:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.22,i*.09)),bad:()=>tone(240,.3,'triangle',.2,0,150),star:()=>{tone(880,.15,'sine',.2);tone(1175,.25,'sine',.2,.1)},
+win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.22,i*.1)),whoosh:()=>noise(.25,600,.18),tick:()=>tone(900,.03,'square',.05)};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';pourOff();if(!muted)SFX.click()};
+
+/* ===== المشهد ثلاثي الأبعاد ===== */
+const wrap=$('cvw');let renderer,scene,camera,world,cur=null;const TW=[];
+function initGL(){renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));wrap.prepend(renderer.domElement);
+scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe9ff);camera=new THREE.PerspectiveCamera(38,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0xffd9a0,1.15));const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(3,7,6);scene.add(dl);
+const tb=new THREE.Mesh(new THREE.BoxGeometry(16,.6,7),new THREE.MeshStandardMaterial({color:0xffb347,roughness:.7}));tb.position.set(0,-.35,0);scene.add(tb);
+const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+[[-7,5,-6,1.6],[-1,6.5,-7,2],[6,5.2,-6,1.7],[3,7.5,-8,1.3]].forEach(([x,y,z,r])=>{const c=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),cm);c.scale.set(1.6,.7,.7);c.position.set(x,y,z);scene.add(c)});
+const bs=new THREE.Mesh(new THREE.CylinderGeometry(9,9,.1,40),new THREE.MeshStandardMaterial({color:0x8fe3a3}));bs.position.set(0,-.7,-5);scene.add(bs);
+world=new THREE.Group();scene.add(world);
+addEventListener('resize',fit);new ResizeObserver(fit).observe(wrap);requestAnimationFrame(loop)}
+let view={w:7,h:5.5,cy:2.4};
+function fit(){if(!renderer)return;const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+const t=Math.tan(camera.fov*Math.PI/360),d=Math.max(view.h/2/t,view.w/2/(t*camera.aspect))*1.06;camera.position.set(0,view.cy+.15,d);camera.lookAt(0,view.cy,0)}
+let last=0;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000||0,.05);last=ts;
+for(let i=TW.length-1;i>=0;i--){const t=TW[i];t.t+=dt;const k=Math.min(t.t/t.d,1);t.f(k);if(k>=1){TW.splice(i,1);t.end&&t.end()}}
+if(cur&&cur.tick)cur.tick(dt,ts/1000);renderer.render(scene,camera)}
+const tween=(d,f,end)=>TW.push({t:0,d,f,end});
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+
+function txtSprite(t,sz=64,col='#0b2a4a',w=512,h=128){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.font=`bold ${sz}px Tahoma,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#fff';x.strokeText(t,w/2,h/2);x.fillStyle=col;x.fillText(t,w/2,h/2);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));s.scale.set(w/h*.7,.7,1);s.renderOrder=9;return s}
+function scalePlane(max,minor,major,H,edge,left,wp,dir,unit,z){const hc=H+.6,c=document.createElement('canvas');c.width=wp*100;c.height=hc*100;const x=c.getContext('2d');const yp=v=>(H+.3-v/max*H)*100,bx=(edge-left)*100;
+x.font='bold 30px Tahoma,Arial,sans-serif';x.textBaseline='middle';x.textAlign='left';x.lineCap='round';
+for(let v=0;v<=max+1e-6;v+=minor){const y=yp(v),M=Math.abs(v%major)<1e-6||Math.abs(v%major-major)<1e-6,L=M?52:30;x.strokeStyle='#14283c';x.lineWidth=M?5:3;x.beginPath();x.moveTo(bx,y);x.lineTo(bx+dir*L,y);x.stroke();
+if(M){const tx=dir<0?bx+12:bx+L+8;x.lineWidth=7;x.strokeStyle='#fff';x.strokeText(v,tx,y);x.fillStyle='#14283c';x.fillText(v,tx,y)}}
+x.lineWidth=7;x.strokeStyle='#fff';{const ux=dir<0?bx-85:bx+75;x.strokeText(unit,ux,18);x.fillStyle='#b02a00';x.fillText(unit,ux,18)}
+const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(wp,hc),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.position.set(left+wp/2,H/2,z);m.renderOrder=5;return m}
+const MS=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o));
+const glassM=()=>new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.2,side:THREE.DoubleSide,roughness:.05,depthWrite:false});
+
+function buildCup(o){const g=new THREE.Group(),H=4,{max,minor,major}=o;let lvl=o.start;
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.14,32),MS(0xff6b9d));base.position.y=-.07;g.add(base);
+const gl=new THREE.Mesh(new THREE.CylinderGeometry(1,1,H+.3,36,1,true),glassM());gl.position.y=(H+.3)/2;gl.renderOrder=3;g.add(gl);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,36),MS(0xffffff));rim.rotation.x=Math.PI/2;rim.position.y=H+.3;g.add(rim);
+const w=new THREE.Mesh(new THREE.CylinderGeometry(.96,.96,1,36),new THREE.MeshStandardMaterial({color:0x2fb4ff,transparent:true,opacity:.78,roughness:.1}));w.renderOrder=1;g.add(w);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.99,.03,8,36),new THREE.MeshBasicMaterial({color:0xff7a00}));ring.rotation.x=Math.PI/2;ring.visible=false;ring.renderOrder=4;g.add(ring);
+const rl=txtSprite('قبل',44,'#b05a00',160,80);rl.scale.set(.9,.45,1);rl.position.set(-1.45,0,0);rl.visible=false;g.add(rl);
+g.add(scalePlane(max,minor,major,H,1,-1,3.2,-1,'مل',1.03));
+const set=v=>{lvl=v;const h=Math.max(v/max*H,.001);w.scale.y=h;w.position.y=h/2};set(lvl);
+const mark=v=>{ring.visible=rl.visible=true;ring.position.y=rl.position.y=v/max*H};
+return {g,H,max,get lvl(){return lvl},set,mark,topY:H+.3}}
+function splash(parent,x,y){for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:0x7fd4ff}));parent.add(m);const vx=(Math.random()-.5)*2.2,vy=2+Math.random()*2;tween(.7,k=>{const t=k*.7;m.position.set(x+vx*t,y+vy*t-5*t*t,0)},()=>parent.remove(m))}}
+function stoneMesh(s=.5){const gm=new THREE.IcosahedronGeometry(s,1),p=gm.attributes.position;for(let i=0;i<p.count;i++){const k=1+Math.abs(Math.sin(i*12.9898)*43758.5453%1)*.22;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.85,p.getZ(i)*k)}gm.computeVertexNormals();return new THREE.Mesh(gm,MS(0x8d7b68,{flatShading:true,roughness:.9}))}
+function buildThermo(x,t,label,sc=1){const g=new THREE.Group(),H=4.4;g.position.x=x;
+const tube=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,H+.4,20,1,true),glassM());tube.position.y=(H+.4)/2-.2;tube.renderOrder=3;g.add(tube);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.2,16,8,0,Math.PI*2,0,Math.PI/2),glassM());cap.position.y=H+.2;g.add(cap);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.36,20,16),MS(0xe5322b,{roughness:.2}));bulb.position.y=-.25;g.add(bulb);
+const liq=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1,12),MS(0xe5322b,{roughness:.2}));g.add(liq);
+const set=v=>{v=Math.max(0,Math.min(60,v));const h=v/60*H;liq.scale.y=h+.2;liq.position.y=(h-.2)/2;g.userData.t=v};set(t);
+g.add(scalePlane(60,2,10,H,.22,-.25,1.5,1,'°س',.3));
+if(label){const s=txtSprite(label,56,'#0b4f8a',256,110);s.scale.set(1.6,.69,1);s.position.set(.1,-1.1,0);g.add(s)}
+g.scale.setScalar(sc);return {g,set,H}}
+
+/* ===== التحديات ===== */
+const KEY='بارد: أقل من 20 °س &nbsp;|&nbsp; دافئ: من 20 إلى 40 °س &nbsp;|&nbsp; ساخن: أكثر من 40 °س';
+const ST=[
+{n:'المرحلة الأولى: حجم الحجر',intro:'<p>لا نصبّ الحجر في الكأس، فنقيس حجمه بالماء:</p><ol><li>نقرأ مستوى الماء قبل وضع الحجر.</li><li>نُسقط الحجر، ونقرأ المستوى الجديد.</li><li>نطرح: القراءة الثانية − القراءة الأولى = حجم الحجر.</li></ol><p>انتبه: ليست كل الكؤوس مدرّجة بالطريقة نفسها! 🔍</p>',qs:[
+{type:'drop',cup:{max:200,minor:10,major:50,start:100},stones:[30],q:'اسحب الحجر إلى الكأس (أو اضغط عليه)، ثم احسب حجمه.',ask:'ما حجم الحجر؟',o:['130 مل','30 مل','100 مل','230 مل'],a:1,hint:'لا تكتفِ بقراءة المستوى الجديد. الحلقة البرتقالية تدلّك على المستوى القديم، فاطرح القراءتين.',why:'قبل وضع الحجر كان الماء عند 100 مل، وبعده صار عند 130 مل. حجم الحجر = 130 − 100 = 30 مل.'},
+{type:'pour',cup:{max:200,minor:10,major:50,start:0},target:130,q:'أنت الآن تصبّ الماء! اضغط باستمرار على «اسكب» حتى يصل المستوى إلى 130 مل، ثم اضغط «تحقق».',why:'130 مل هي فوق خط 100 بثلاث علامات صغيرة، فكل علامة صغيرة = 10 مل، أي 100 + 30 = 130 مل.'},
+{type:'drop',cup:{max:500,minor:20,major:100,start:200},stones:[60],q:'هذه كأس كبيرة، وكل علامة صغيرة فيها تساوي 20 مل. أسقط الحجر واحسب حجمه.',ask:'ما حجم الحجر؟',o:['30 مل','260 مل','60 مل','460 مل'],a:2,hint:'في هذه الكأس العلامة الصغيرة تساوي 20 مل وليس 10. عُدّ كم علامة ارتفع الماء.',why:'القراءة الأولى 200 مل، والثانية 260 مل (3 علامات × 20 = 60). حجم الحجر = 260 − 200 = 60 مل.'},
+{type:'drop',cup:{max:200,minor:10,major:50,start:80},stones:[30,40],q:'أسقط الحجر الأول ثم الحجر الثاني (كلٌّ بدوره).',ask:'ما حجم الحجر الثاني وحده؟',o:['40 مل','30 مل','70 مل','150 مل'],a:0,hint:'الحلقة البرتقالية الآن تبيّن المستوى قبل الحجر الثاني. اطرحه من المستوى النهائي.',why:'بعد الحجر الأول كان الماء عند 110 مل، وبعد الحجر الثاني صار عند 150 مل. حجم الحجر الثاني = 150 − 110 = 40 مل.'}]},
+{n:'المرحلة الثانية: ميزان الحرارة',intro:'<p>نقيس الحرارة بميزان الحرارة، ووحدتها الدرجة السيليزية (°س).</p><p>الأرقام كل 10 درجات، و<b>كل علامة صغيرة = 2 درجة</b>. نقرأ الرقم عند نهاية الخط الأحمر. 🌡️</p><div class="key">'+KEY+'</div>',qs:[
+{type:'temp',t0:10,target:24,q:'حرّك السائل الأحمر بإصبعك (اسحب على الميزان) حتى يصل إلى 24 °س، ثم اضغط «تحقق».',why:'24 °س هي فوق 20 بعلامتين صغيرتين، وكل علامة = 2 درجة، أي 20 + 4 = 24 °س.'},
+{type:'choice',th:[[36]],key:1,q:'هذا الميزان في كوب ماء. هل الماء بارد أم دافئ أم ساخن؟',o:['🧊 بارد','🙂 دافئ','🔥 ساخن'],a:1,sort:0,hint:'اقرأ الميزان أولًا: الخط فوق 30 بثلاث علامات صغيرة. ثم قارن بالجدول.',why:'الميزان يبيّن 36 °س، وهي بين 20 و40، لذا الماء دافئ.'},
+{type:'choice',th:[[18,'الصباح'],[32,'الظهر']],q:'قسنا حرارة الجو في الصباح وفي الظهر. بكم درجة ارتفعت الحرارة؟',o:['14 °س','12 °س','16 °س','50 °س'],a:0,hint:'اقرأ كل ميزان وحده، ثم اطرح القراءة الصغرى من الكبرى.',why:'الصباح 18 °س، والظهر 32 °س. الارتفاع = 32 − 18 = 14 °س.'},
+{type:'choice',th:[[12,'أ'],[30,'ب'],[56,'ج']],key:1,q:'في أي كوب الماء ساخن؟',o:['الكوب أ','الكوب ب','الكوب ج'],a:2,sort:0,hint:'الماء الساخن حرارته أكثر من 40 °س. ابحث عن الميزان الذي تجاوز خطه الرقم 40.',why:'أ = 12 °س (بارد)، ب = 30 °س (دافئ)، ج = 56 °س (ساخن). إذن الماء الساخن في الكوب ج.'}]},
+{n:'المرحلة الثالثة: الأداة والوحدة',intro:'<p>لكل قياس أداة ووحدة تناسبه:</p><ul><li>الطول: المسطرة (سم) للأشياء الصغيرة، وشريط القياس (م) للكبيرة.</li><li>الكتلة: الميزان، بالجرام للخفيف وبالكيلوجرام للثقيل.</li><li>الحجم: الكأس المدرّجة (مل).</li><li>الحرارة: ميزان الحرارة (°س).</li></ul><p>اضغط الأداة الصحيحة في المختبر، ثم اختر وحدتها. 🛠️</p>',qs:[
+{type:'tool',emo:'🏟️',tool:'tape',u:['سنتيمتر (سم)','متر (م)','مليلتر (مل)'],ua:1,q:'نريد قياس طول ملعب كرة القدم في المدرسة. اضغط الأداة المناسبة.',hint:'الملعب طويل جدًا، والمسطرة قصيرة. فكّر في أداة طول أطول ووحدة أكبر.',why:'الملعب طويل جدًا، لذا نقيس طوله بشريط القياس، والوحدة المناسبة المتر.'},
+{type:'tool',emo:'🍚',tool:'bal',u:['جرام (غ)','كيلوجرام (كغ)','سنتيمتر (سم)'],ua:1,q:'نريد معرفة كتلة كيس أرز كبير. اضغط الأداة المناسبة.',hint:'الكتلة تُقاس بالميزان، وكيس الأرز ثقيل. أي وحدة تناسب الأشياء الثقيلة؟',why:'الكتلة نقيسها بالميزان، وكيس الأرز ثقيل، لذا نستعمل الكيلوجرام. الجرام يناسب الأشياء الخفيفة مثل الممحاة.'},
+{type:'tool',emo:'🪨',tool:'cup',u:['سنتيمتر (سم)','جرام (غ)','مليلتر (مل)'],ua:2,q:'نريد معرفة حجم حجر صغير. اضغط الأداة المناسبة.',hint:'تذكّر المرحلة الأولى: كيف عرفنا حجم الحجر؟',why:'نضع الحجر في كأس مدرّجة فيها ماء، ونطرح القراءتين. الحجم يُقاس بالمليلتر. الميزان يقيس الكتلة وليس الحجم.'},
+{type:'tool',emo:'🍲',tool:'thermo',u:['مليلتر (مل)','درجة سيليزية (°س)','جرام (غ)'],ua:1,q:'نريد أن نعرف هل الحساء ساخن جدًا قبل أن نأكله. اضغط الأداة المناسبة.',hint:'السؤال عن السخونة، وليس عن كمية الحساء.',why:'السخونة هي درجة الحرارة، ونقيسها بميزان الحرارة، ووحدتها الدرجة السيليزية (°س).'}]}];
+const TOTAL=12,TOOLNAME={ruler:'المسطرة',tape:'شريط القياس',bal:'الميزان',cup:'الكأس المدرّجة',thermo:'ميزان الحرارة'};
+
+const show=id=>['start','intro','play','stEnd','res'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+let si,qi,pts,stPts,done,stStars,M;
+const starsHTML=n=>'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span>';
+const starsOf=(p,max)=>p>=max?3:p>=max*.75?2:p>=max*.5?1:0;
+const shuf=a=>{const r=a.map((t,i)=>({t,i}));for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}return r};
+function confetti(){for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.textContent=['🎉','⭐','✨','🎈','🌟'][i%5];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3400)}}
+function begin(){si=0;pts=0;done=0;stStars=[];$('pts').textContent='0 نقطة';intro()}
+function intro(){const s=ST[si];$('inT').textContent=s.n;$('inB').innerHTML=s.intro;stPts=0;qi=0;show('intro');scrollTo(0,0)}
+function clearScene(){TW.length=0;pourOff();scene.remove(world);cur=null;world=new THREE.Group();scene.add(world)}
+function say(ok,title,body){$('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span class="m">🦉</span><div><h3>${title}</h3>${body}</div></div>`}
+function award(){const g=M.m===0?10:5;pts+=g;stPts+=g;$('pts').textContent=pts+' نقطة';return g}
+function finish(){M.locked=true;done++;$('fill').style.width=done/TOTAL*100+'%';$('nx').classList.remove('hide');$('next').focus({preventScroll:true})}
+function right(extra=''){const g=award();SFX.good();if(g===10)confetti();say(true,`أحسنت! +${g} نقاط 🎉`,extra+M.q_.why);finish()}
+function wrong(hintText,reveal){M.m++;SFX.bad();if(M.m>=2){say(false,'محاولة جيدة، لكن هذا هو الحل 💡',M.q_.why);reveal&&reveal();finish()}else say(false,'محاولة جيدة، لكن... 🤔',(hintText||M.q_.hint)+'<br>جرّب مرة أخرى!')}
+function render(){const s=ST[si],q=s.qs[qi];clearScene();M={m:0,q_:q,locked:false};
+$('tag').textContent=`${s.n.split(':')[0]} · ${qi+1}/4`;$('legend').textContent='';$('qt').textContent=q.q;$('keyb').innerHTML=q.key?`<div class="key">${KEY}</div>`:'';$('fb').innerHTML='';$('ctl').innerHTML='';$('nx').classList.add('hide');
+$('fill').style.width=done/TOTAL*100+'%';
+({drop:bDrop,pour:bPour,temp:bTemp,choice:bChoice,tool:bTool})[q.type](q);show('play');fit();scrollTo(0,0)}
+function choices(q,box){const r=q.sort===0?q.o.map((t,i)=>({t,i})):shuf(q.o);const d=document.createElement('div');d.className='row'+(q.o.length===3?'':' two');
+r.forEach((x,k)=>{const b=document.createElement('button');b.className='o'+(k%4);b.textContent=x.t;b.onclick=()=>{if(M.locked)return;SFX.click();if(x.i===q.a){b.classList.add('good');right()}else{b.classList.add('bad');b.disabled=true;wrong(null,()=>{[...d.children][r.findIndex(y=>y.i===q.a)].classList.add('good')})}};d.appendChild(b)});box.appendChild(d)}
+
+function bDrop(q){const cup=buildCup(q.cup);cup.g.position.x=.4;world.add(cup.g);view={w:7.4,h:5.9,cy:2.5};
+const stones=q.stones.map((dv,i)=>{const s=stoneMesh(.4+dv/220);s.position.set(-2.5-i*.9,.5,.4);s.userData.dv=dv;world.add(s);return s});
+let k=0,dragging=null;const tgtX=.4;
+$('legend').textContent='🖐 اسحب الحجر إلى الكأس، أو اضغط عليه';
+M.drop=s=>{if(M.busy)return;M.busy=true;const dv=s.userData.dv,from=cup.lvl,to=from+dv,p0=s.position.clone();SFX.whoosh();
+tween(.35,t=>{const e=ease(t);s.position.set(p0.x+(tgtX-p0.x)*e,p0.y+(cup.topY+.9-p0.y)*e,0);s.rotation.z=t*3},()=>{
+const y0=s.position.y,yEnd=.6;tween(.55,t=>{s.position.y=y0-(y0-yEnd)*t*t;s.rotation.x=t*2},()=>{SFX.splash();splash(cup.g,0,from/cup.max*cup.H+.2);
+tween(.7,t=>cup.set(from+(to-from)*ease(t)),()=>{cup.mark(from);k++;M.busy=false;
+if(k<stones.length){stones[k].position.set(-2.5,.5,.4);$('legend').textContent='🟠 الحلقة البرتقالية = المستوى قبل الحجر. أسقط الحجر التالي'}else{$('legend').textContent='🟠 الحلقة البرتقالية = المستوى قبل الحجر الأخير';$('qt').textContent=q.ask;SFX.pop();choices(q,$('ctl'))}})})})};
+cur={tick:(dt,t)=>{const s=stones[k];if(s&&!M.busy&&!dragging){s.position.y=.5+Math.abs(Math.sin(t*3))*.18;s.rotation.y+=dt}}};
+M.down=(e,ray)=>{const s=stones[k];if(!s||M.busy)return false;if(!ray.intersectObject(s,false).length)return false;dragging={s,x:e.clientX,y:e.clientY,moved:false};SFX.pop();return true};
+M.move=(e,ray)=>{if(!dragging)return;if(Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)>8)dragging.moved=true;if(!dragging.moved)return;const p=new THREE.Vector3(),r2=ray.ray.clone();r2.applyMatrix4(new THREE.Matrix4().copy(world.matrixWorld).invert());if(r2.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),p))dragging.s.position.set(p.x,Math.max(.5,p.y),0)};
+M.up=()=>{if(!dragging)return;const s=dragging.s,mv=dragging.moved;dragging=null;if(!mv||(Math.abs(s.position.x-tgtX)<1.5&&s.position.y>1.8))M.drop(s);else{const p=s.position.clone(),b=new THREE.Vector3(-2.5-k*0,.5,.4);tween(.3,t=>s.position.lerpVectors(p,b,ease(t)))}}}
+
+function bPour(q){const cup=buildCup(q.cup);cup.g.position.x=.4;world.add(cup.g);view={w:7.4,h:6.2,cy:2.7};
+const jug=new THREE.Group(),jb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.45,1.2,20),MS(0x7a5cff));jug.add(jb);const hd=new THREE.Mesh(new THREE.TorusGeometry(.35,.06,8,16,Math.PI),MS(0x4a34c2));hd.position.set(-.55,0,0);hd.rotation.z=Math.PI/2;jug.add(hd);
+jug.position.set(-1.6,cup.topY+1.4,.3);world.add(jug);
+const st=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1,8),new THREE.MeshBasicMaterial({color:0x4fc3ff}));st.visible=false;world.add(st);
+let dir=0,tilt=0,lastB=0;const R=40;
+$('legend').textContent='💧 اضغط باستمرار على «اسكب»';
+M.pour=d=>{dir=d;if(d>0)pourOn();else pourOff()};
+cur={tick:dt=>{if(M.locked)dir=0;
+if(dir>0)cup.set(Math.min(cup.max,cup.lvl+R*dt));else if(dir<0)cup.set(Math.max(0,cup.lvl-R*dt));
+const b=Math.floor(cup.lvl/10);if(b!==lastB){lastB=b;SFX.tick()}
+tilt+=((dir>0?1:0)-tilt)*Math.min(dt*10,1);jug.rotation.z=-tilt*.75;jug.position.set(-1.6+tilt*.8,cup.topY+1.4,.3);
+const sy=cup.lvl/cup.max*cup.H,top=jug.position.y-.1,len=Math.max(top-sy,.01);st.visible=dir>0&&tilt>.5;st.scale.y=len;st.position.set(.4,sy+len/2,0)}};
+$('ctl').innerHTML='<div class="row two"><button class="hold" id="pp">💧 اسكب</button><button class="hold" id="pm" style="background:#e0a200;box-shadow:0 5px 0 #a07300;color:#1a1a1a">↩ أنقص</button></div><div class="row"><button id="chk" class="o0">تحقق ✔</button></div>';
+const hold=(id,d)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(!M.locked)M.pour(d)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>M.pour(0)))};hold('pp',1);hold('pm',-1);
+$('chk').onclick=()=>{if(M.locked)return;SFX.click();const d=cup.lvl-q.target;if(Math.abs(d)<=5)right();else wrong(d<0?'المستوى أقل من المطلوب. أضف قليلًا، وانظر إلى سطح الماء مقابل الأرقام.':'المستوى أعلى من المطلوب. أنقص قليلًا وانظر إلى سطح الماء مقابل الأرقام.',()=>{const f=cup.lvl;tween(.6,t=>cup.set(f+(q.target-f)*ease(t)))})}}
+
+function bTemp(q){const t=buildThermo(0,q.t0);world.add(t.g);view={w:4.4,h:6.6,cy:2.2};let drag=false;cur={tick:()=>{}};
+$('legend').textContent='👆 اسحب على الميزان لتحريك السائل';
+$('ctl').innerHTML='<div class="row"><button id="chk" class="o0">تحقق ✔</button></div>';
+const setEv=ray=>{const p=new THREE.Vector3(),r2=ray.ray.clone();r2.applyMatrix4(new THREE.Matrix4().copy(world.matrixWorld).invert());if(r2.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),p)){const v=Math.round(p.y/t.H*60);if(v!==t.g.userData.t){t.set(v);if(v%2===0)SFX.tick()}}};
+M.down=(e,ray)=>{if(M.locked)return false;drag=true;setEv(ray);return true};M.move=(e,ray)=>{if(drag&&!M.locked)setEv(ray)};M.up=()=>{drag=false};
+$('chk').onclick=()=>{if(M.locked)return;SFX.click();const v=t.g.userData.t;if(Math.abs(v-q.target)<=1)right();else wrong(v<q.target?'السائل أقل من المطلوب. ارفعه حتى يوازي العلامة 24: فوق 20 بعلامتين صغيرتين.':'السائل أعلى من المطلوب. أنزله حتى يوازي العلامة 24: فوق 20 بعلامتين صغيرتين.',()=>{const f=v;tween(.6,k=>t.set(f+(q.target-f)*ease(k)))})}}
+
+function bChoice(q){const n=q.th.length,sp=2.3;q.th.forEach((a,i)=>{world.add(buildThermo((i-(n-1)/2)*sp,a[0],a[1]).g)});view={w:Math.max(4.4,n*sp+.6),h:6.6,cy:2.2};
+$('legend').textContent='🔎 اقرأ الميزان بدقة';cur={tick:()=>{}};choices(q,$('ctl'))}
+
+function bTool(q){view={w:8.4,h:6.8,cy:2.5};const T={};
+const mk=(id,x,build)=>{const g=new THREE.Group();g.position.set(x,0,0);build(g);g.userData.tool=id;const l=txtSprite(TOOLNAME[id],48,'#0b4f8a',320,100);l.scale.set(1.55,.48,1);l.position.set(0,-.55,.9);g.add(l);world.add(g);T[id]=g};
+mk('ruler',-3.2,g=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.5,2.6,.08),MS(0xffd23f));b.position.y=1.3;g.add(b);const c=document.createElement('canvas');c.width=64;c.height=260;const x=c.getContext('2d');x.fillStyle='#14283c';for(let i=0;i<=26;i++)x.fillRect(64-(i%5?20:36),i*10+1,i%5?20:36,3);const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));p.position.set(0,1.3,.05);g.add(p)});
+mk('tape',-1.6,g=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.4,32),MS(0xff5d5d));c.rotation.x=Math.PI/2;c.position.y=.9;g.add(c);const c2=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.42,24),MS(0xfff1c1));c2.rotation.x=Math.PI/2;c2.position.y=.9;g.add(c2);const tb=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.3),MS(0xffd23f));tb.position.set(.95,.35,.1);g.add(tb)});
+mk('bal',0,g=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.35,28),MS(0x7a5cff));b.position.y=.17;g.add(b);const n=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.8,12),MS(0x4a34c2));n.position.y=.7;g.add(n);const p=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.1,28),MS(0xdfe6ee,{metalness:.5}));p.position.y=1.15;g.add(p);const d=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.06,20),MS(0xffffff));d.rotation.x=Math.PI/2;d.position.set(0,.2,1.0);g.add(d)});
+mk('cup',1.6,g=>{const gl=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2,24,1,true),glassM());gl.position.y=1;gl.renderOrder=3;g.add(gl);const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1.1,24),new THREE.MeshStandardMaterial({color:0x2fb4ff,transparent:true,opacity:.78}));w.position.y=.55;g.add(w);for(let i=1;i<=5;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.04),MS(0x14283c));t.position.set(.45,i*.36,.5);g.add(t)}});
+mk('thermo',3.2,g=>{g.add(buildThermo(0,28,null,.6).g)});
+const it=txtSprite(q.emo,150,'#000',256,256);it.scale.set(2.2,2.2,1);world.add(it);
+$('legend').textContent='👆 اضغط الأداة المناسبة';let picked=null,sel=null;
+cur={tick:(dt,t)=>{it.position.set(0,4.9+Math.sin(t*2)*.1,-.5);Object.values(T).forEach(g=>{const s=g===sel?1.15:1;g.scale.setScalar(g.scale.x+(s-g.scale.x)*Math.min(dt*10,1))})}};
+const units=()=>{$('qt').textContent=`اخترت ${TOOLNAME[q.tool]}. ما الوحدة المناسبة؟`;SFX.pop();const r=shuf(q.u),d=document.createElement('div');d.className='row';r.forEach((x,k)=>{const b=document.createElement('button');b.className='o'+k;b.textContent=x.t;b.onclick=()=>{if(M.locked)return;SFX.click();if(x.i===q.ua){b.classList.add('good');right(`الأداة: ${TOOLNAME[q.tool]}. `)}else{b.classList.add('bad');b.disabled=true;wrong('الأداة صحيحة، لكن الوحدة تحتاج مراجعة. '+q.hint,()=>{[...d.children][r.findIndex(y=>y.i===q.ua)].classList.add('good')})}};d.appendChild(b)});$('ctl').innerHTML='';$('ctl').appendChild(d)};
+M.down=(e,ray)=>{if(M.locked||picked)return false;const h=ray.intersectObjects(Object.values(T),true);if(!h.length)return false;let o=h[0].object;while(o&&!o.userData.tool)o=o.parent;if(!o)return false;sel=o;SFX.pop();
+if(o.userData.tool===q.tool){picked=o;units()}else{wrong(`هذه ${TOOLNAME[o.userData.tool]}. `+q.hint,()=>{sel=T[q.tool];picked=sel;$('legend').textContent='✅ الأداة الصحيحة: '+TOOLNAME[q.tool]});setTimeout(()=>{if(!M.locked)sel=null},700)}return true};M.move=()=>{};M.up=()=>{}}
+
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let rot=null;
+function aim(e){const r=wrap.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pt,camera)}
+wrap.addEventListener('pointerdown',e=>{if(!M||$('play').classList.contains('hide'))return;ac();aim(e);if(M.down&&M.down(e,ray)){wrap.setPointerCapture(e.pointerId);return}rot={x:e.clientX,y:world.rotation.y};wrap.setPointerCapture(e.pointerId)});
+wrap.addEventListener('pointermove',e=>{if(!M||!renderer)return;aim(e);if(rot){world.rotation.y=Math.max(-.6,Math.min(.6,rot.y+(e.clientX-rot.x)/200));return}M.move&&M.move(e,ray)});
+const upH=()=>{rot=null;M&&M.up&&M.up()};wrap.addEventListener('pointerup',upH);wrap.addEventListener('pointercancel',upH);
+
+function next(){qi++;if(qi<ST[si].qs.length)return render();
+const max=40,n=starsOf(stPts,max);stStars.push(n);SFX.star();
+$('seT').textContent='انتهت '+ST[si].n.split(':')[0]+' 🎊';$('seS').innerHTML=starsHTML(n);
+$('seM').textContent=`جمعت ${stPts} من ${max} نقطة في هذه المرحلة. `+(n===3?'رائع، أداء كامل!':n>=2?'عمل ممتاز!':'لا بأس، ستتحسن في المرحلة القادمة.');
+$('seGo').textContent=si<ST.length-1?'إلى المرحلة التالية ▶':'اعرض نتيجتي 🏅';show('stEnd')}
+function stageGo(){si++;if(si<ST.length)return intro();
+const max=TOTAL*10,pc=Math.round(pts/max*100),win=pc>=70;
+$('sc').textContent=`نتيجتك: ${pts} من ${max} نقطة (${pc}%)`;$('allS').innerHTML=stStars.map(starsHTML).join('<br>');
+$('badge').innerHTML=win?`<svg viewBox="0 0 220 230" width="200" role="img" aria-label="شارة خبير القياس"><circle cx="110" cy="100" r="88" fill="#f2a900" stroke="#b45309" stroke-width="8"/><circle cx="110" cy="100" r="68" fill="#fff6d6"/><path d="M60 175 L40 225 L75 210 L95 225 L105 185Z M160 175 L180 225 L145 210 L125 225 L115 185Z" fill="#0b4f8a"/><polygon points="110,52 122,86 158,86 129,106 140,140 110,119 80,140 91,106 62,86 98,86" fill="#f2a900" stroke="#b45309" stroke-width="3"/><text x="110" y="165" text-anchor="middle" font-size="19" font-weight="bold" font-family="Tahoma,Arial" fill="#111">خبير القياس</text></svg>`:'<p style="font-size:64px;margin:0">💪</p>';
+$('msg').textContent=win?'ممتاز! أنت خبير القياس. انتقل إلى واجهة الهدف.':'قريب جدًا! راجع المعلومات الجديدة وأعد المحاولة.';
+show('res');if(win){SFX.win();confetti()}scrollTo(0,0)}
+$('go').onclick=()=>{try{ac();if(!renderer)initGL();SFX.pop();begin()}catch(e){$('err').textContent='تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز: '+e.message}};
+$('inGo').onclick=()=>{SFX.click();render()};$('next').onclick=()=>{SFX.click();next()};$('seGo').onclick=()=>{SFX.click();stageGo()};$('again').onclick=begin;
+const HH=location.hash.match(/s=(\d)&q=(\d)/);if(HH){initGL();begin();si=+HH[1];qi=+HH[2];render()}
+window.__g={drop:()=>M.drop&&M.drop,get M(){return M}};
+</script>
+</body>
+</html>
