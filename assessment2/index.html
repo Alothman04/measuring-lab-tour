@@ -1,1 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقويم المسار الثاني: قياس المادة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1a1a1a;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:21px;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:16px}
+header{background:#0b4f8a;color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;font-size:19px}
+.card{background:#fff;border:2px solid #c5cdd5;border-radius:10px;padding:18px;margin-top:16px}
+.bar{height:12px;background:#dde3e9;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:#0b4f8a;width:0}
+.pic{background:#fff;border:2px solid #c5cdd5;border-radius:8px;padding:8px;margin:12px 0;text-align:center}
+.pic svg{direction:ltr;width:100%;max-width:560px;height:auto}
+.q{font-size:23px;font-weight:bold;margin:8px 0}
+label.opt{display:flex;align-items:center;gap:12px;min-height:60px;border:2px solid #8a96a3;border-radius:10px;padding:10px 14px;margin:10px 0;cursor:pointer;background:#fff}
+label.opt input{width:26px;height:26px;flex:none;accent-color:#0b4f8a}
+label.opt.sel{border-color:#0b4f8a;background:#e6f0fa}
+.nav{display:flex;gap:12px;margin-top:16px}
+button{font:inherit;min-height:58px;padding:10px 22px;border-radius:10px;border:2px solid #0b4f8a;background:#0b4f8a;color:#fff;cursor:pointer;flex:1}
+button.sec{background:#fff;color:#0b4f8a}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,label.opt:focus-within{outline:4px solid #f2a900;outline-offset:2px}
+.score{font-size:30px;font-weight:bold;text-align:center;margin:6px 0}
+.fb{border-right:8px solid;border-radius:6px;padding:10px 14px;margin-top:12px}
+.fb.ok{border-color:#1b7a3a;background:#eaf6ee}
+.fb.no{border-color:#b45309;background:#fdf3e4}
+.fb h3{margin:0 0 4px;font-size:21px}
+.fb .pic{margin:8px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>تقويم المسار الثاني</h1><p>قياس المادة: الطول، والسوائل، والكتلة</p></header>
+<main>
+<section id="start" class="card">
+<p>هذا التقويم يتكوّن من 6 أسئلة عن الأدوات التي تعرّفت عليها في مختبر القياس: <b>المسطرة، والكأس المدرّجة، والميزان</b>.</p>
+<p>اقرأ كل سؤال وانظر إلى الصورة جيدًا، ثم اختر إجابة واحدة. في النهاية ستظهر نتيجتك وشرح الأسئلة التي أخطأت فيها.</p>
+<div class="nav"><button id="go">ابدأ التقويم</button></div>
+</section>
+<section id="quiz" class="card hide" aria-live="polite">
+<div id="prog"></div><div class="bar"><i id="fill"></i></div>
+<div class="pic" id="pic"></div>
+<div class="q" id="qt"></div>
+<div id="opts" role="radiogroup" aria-labelledby="qt"></div>
+<div class="nav"><button class="sec" id="prev">السابق</button><button id="next">التالي</button></div>
+</section>
+<section id="res" class="hide">
+<div class="card"><div class="score" id="sc"></div><p id="msg" style="text-align:center;margin:0"></p></div>
+<div id="fbs"></div>
+<div class="nav"><button id="again">إعادة المحاولة</button></div>
+</section>
+</main>
+<script>
+const F='font-family="Tahoma,Arial,sans-serif"';
+const sv=(vb,al,b)=>`<svg viewBox="${vb}" role="img" aria-label="${al}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+function ruler(){let x0=40,cm=60,s='<rect x="20" y="90" width="640" height="75" rx="4" fill="#fff3c4" stroke="#333" stroke-width="2"/>';
+for(let mm=0;mm<=100;mm++){let x=x0+mm*6,L=mm%10==0?28:mm%5==0?19:11,w=mm%10==0?2.5:mm%5==0?2:1.2;s+=`<line x1="${x}" y1="90" x2="${x}" y2="${90+L}" stroke="#222" stroke-width="${w}"/>`}
+for(let c=0;c<=10;c++)s+=`<text x="${x0+c*cm}" y="148" text-anchor="middle" font-size="22" font-weight="bold" ${F} fill="#111">${c}</text>`;
+s+=`<text x="640" y="158" text-anchor="end" font-size="16" ${F} fill="#111">سم</text>`;
+let e=x0+7*cm,t=e-30;
+s+=`<rect x="${x0}" y="48" width="${t-x0}" height="34" fill="#f2b600" stroke="#333" stroke-width="2"/><rect x="${x0}" y="48" width="26" height="34" fill="#e88a8a" stroke="#333" stroke-width="2"/><polygon points="${t},48 ${e},65 ${t},82" fill="#f1d9b0" stroke="#333" stroke-width="2"/><polygon points="${e-11},60 ${e},65 ${e-11},70" fill="#333"/>`;
+return sv('0 0 700 210','مسطرة مدرجة بالسنتيمتر وقلم رصاص موضوع فوقها',s)}
+function cup(cx,top,bot,w,level,sc,label){let ppm=(bot-top)/200,L=cx-w/2,R=cx+w/2,s='';
+if(level!=null){let y=bot-level*ppm;s+=`<rect x="${L}" y="${y}" width="${w}" height="${bot-y}" fill="#6db8f2"/><line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="#1f6fb2" stroke-width="3"/>`}
+s+=`<path d="M${L} ${top-10} L${L} ${bot} L${R} ${bot} L${R} ${top-10}" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round"/>`;
+if(sc)for(let v=0;v<=200;v+=10){let y=bot-v*ppm;if(v%50==0)s+=`<line x1="${R}" y1="${y}" x2="${R-26}" y2="${y}" stroke="#222" stroke-width="3"/><text x="${R+8}" y="${y+7}" font-size="20" font-weight="bold" ${F} fill="#111">${v}</text>`;else s+=`<line x1="${R}" y1="${y}" x2="${R-14}" y2="${y}" stroke="#222" stroke-width="2"/>`}
+if(label)s+=`<text x="${cx}" y="${bot+34}" text-anchor="middle" font-size="26" font-weight="bold" ${F} fill="#111">${label}</text>`;return s}
+const cup1=()=>sv('0 0 340 370','كأس مدرجة بالمليلتر فيها ماء',cup(130,40,320,120,130,1)+`<text x="288" y="26" font-size="18" ${F} fill="#111">مل</text>`);
+const glass=()=>sv('0 0 340 330','كأس فيها ماء',cup(170,40,290,130,150,0));
+const cups2=()=>sv('0 0 640 380','كأسان متماثلتان مدرجتان فيهما ماء بمستويين مختلفين',cup(140,40,310,110,140,1,'كأس أ')+cup(450,40,310,110,80,1,'كأس ب'));
+function bal(tilt,li,ri,al){let px=300,py=90,h=200,a=tilt*Math.PI/180,lx=px-h*Math.cos(a),ly=py+h*Math.sin(a),rx=px+h*Math.cos(a),ry=py-h*Math.sin(a);
+let s=`<rect x="190" y="360" width="220" height="16" rx="4" fill="#555"/><polygon points="285,360 315,360 306,92 294,92" fill="#777"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#222" stroke-width="10" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="12" fill="#c33" stroke="#222" stroke-width="3"/>`;
+const pan=(x,y,it)=>{let q=y+75;return `<line x1="${x}" y1="${y}" x2="${x-65}" y2="${q}" stroke="#222" stroke-width="2.5"/><line x1="${x}" y1="${y}" x2="${x+65}" y2="${q}" stroke="#222" stroke-width="2.5"/><path d="M${x-75} ${q} Q${x} ${q+34} ${x+75} ${q} Z" fill="#c9d3dc" stroke="#222" stroke-width="3"/>`+it(x,q)};
+return sv('0 0 600 400',al,s+pan(lx,ly,li)+pan(rx,ry,ri))}
+const book=(x,y)=>`<rect x="${x-52}" y="${y-60}" width="104" height="60" fill="#2f6db5" stroke="#222" stroke-width="3"/><rect x="${x-52}" y="${y-60}" width="14" height="60" fill="#1d4c85" stroke="#222" stroke-width="3"/><text x="${x+7}" y="${y-22}" text-anchor="middle" font-size="22" font-weight="bold" ${F} fill="#fff">كتاب</text>`;
+const eraser=(x,y)=>`<rect x="${x-24}" y="${y-20}" width="48" height="20" rx="3" fill="#e8847a" stroke="#222" stroke-width="3"/><text x="${x}" y="${y-28}" text-anchor="middle" font-size="20" font-weight="bold" ${F} fill="#111">ممحاة</text>`;
+const apple=(x,y)=>`<circle cx="${x}" cy="${y-27}" r="27" fill="#d9362b" stroke="#222" stroke-width="3"/><path d="M${x} ${y-53} q3 -9 11 -11" stroke="#3a7a1e" stroke-width="5" fill="none"/><text x="${x}" y="${y-21}" text-anchor="middle" font-size="19" font-weight="bold" ${F} fill="#fff">تفاحة</text>`;
+const wts=(x,y)=>[[100,58,40,-80],[50,48,32,-18],[20,40,26,38]].map(([g,w,h,dx])=>`<rect x="${x+dx-w/2+10}" y="${y-h}" width="${w}" height="${h}" rx="4" fill="#7a7f87" stroke="#222" stroke-width="3"/><text x="${x+dx+10}" y="${y-h/2+7}" text-anchor="middle" font-size="18" font-weight="bold" ${F} fill="#fff">${g} غ</text>`).join('');
+const Q=[
+{img:ruler(),q:'وُضعت بداية القلم عند الصفر على المسطرة. ما طول القلم؟',opts:['5 سم','6 سم','7 سم','8 سم'],ans:2,why:'نبدأ القياس من الصفر، ونقرأ الرقم الذي تنتهي عنده نهاية القلم. تنتهي نهاية القلم عند الرقم 7، لذا طوله 7 سم.'},
+{img:glass(),q:'نريد معرفة كمية الماء في هذه الكأس. ما الأداة والوحدة المناسبتان؟',opts:['المسطرة، والوحدة سم','الكأس المدرّجة، والوحدة مل','الميزان، والوحدة غرام','المسطرة، والوحدة مل'],ans:1,why:'كمية الماء (السوائل) تُقاس بالكأس المدرّجة، ووحدتها المليلتر (مل). المسطرة تقيس الطول بالسنتيمتر، والميزان يقيس الكتلة بالغرام.'},
+{img:cup1(),q:'ما كمية الماء في الكأس المدرّجة؟',opts:['100 مل','120 مل','150 مل','130 مل'],ans:3,why:'نقرأ الرقم عند سطح الماء. السطح أعلى من خط 100 بثلاث علامات صغيرة، وكل علامة صغيرة تساوي 10 مل، فتكون الكمية 100 + 30 = 130 مل.'},
+{img:cups2(),q:'الكأسان متماثلتان ومدرّجتان بالمقياس نفسه. أي الكأسين فيها ماء أكثر؟',opts:['كأس أ','كأس ب','الكأسان فيهما كمية الماء نفسها','لا نستطيع المعرفة'],ans:0,why:'نقارن قراءة مستوى الماء في الكأسين. كأس أ فيها 140 مل، وكأس ب فيها 80 مل، لذا كأس أ فيها ماء أكثر.'},
+{img:bal(12,book,eraser,'ميزان ذو كفتين مائل جهة اليسار: الكتاب في الكفة اليسرى والممحاة في اليمنى'),q:'وُضع الكتاب والممحاة على كفتي الميزان كما في الصورة. أي الجسمين كتلته أكبر؟',opts:['الكتاب','الممحاة','كتلتاهما متساويتان','لا نستطيع المعرفة'],ans:0,why:'الكفة التي تنخفض إلى الأسفل تحمل الجسم الأكبر كتلةً. كفة الكتاب نزلت إلى الأسفل، لذا كتلة الكتاب أكبر من كتلة الممحاة.'},
+{img:bal(0,apple,wts,'ميزان متزن: تفاحة في كفة وثلاث كتل 100 غ و50 غ و20 غ في الكفة الأخرى'),q:'الميزان متزن (الكفتان في المستوى نفسه). ما كتلة التفاحة؟',opts:['150 غرام','190 غرام','170 غرام','120 غرام'],ans:2,why:'عندما يتّزن الميزان تكون كتلة التفاحة مساوية لمجموع الكتل في الكفة الأخرى: 100 + 50 + 20 = 170 غرامًا.'}];
 
+const L=['أ','ب','ج','د'];
+const A=new Array(Q.length).fill(null);let i=0;
+const $=id=>document.getElementById(id);
+function show(){
+  const q=Q[i];
+  $('prog').textContent='السؤال '+(i+1)+' من '+Q.length;
+  $('fill').style.width=((i+1)/Q.length*100)+'%';
+  $('pic').innerHTML=q.img;$('qt').textContent=q.q;
+  $('opts').innerHTML=q.opts.map((o,k)=>'<label class="opt'+(A[i]===k?' sel':'')+'"><input type="radio" name="o" value="'+k+'"'+(A[i]===k?' checked':'')+'><span>'+L[k]+') '+o+'</span></label>').join('');
+  document.querySelectorAll('#opts input').forEach(r=>r.onchange=()=>{A[i]=+r.value;show();$('opts').querySelector('input:checked').focus()});
+  $('prev').disabled=i===0;
+  $('next').textContent=i===Q.length-1?'إنهاء وعرض النتيجة':'التالي';
+  $('next').disabled=A[i]===null;
+}
+$('go').onclick=()=>{$('start').classList.add('hide');$('quiz').classList.remove('hide');i=0;show();scrollTo(0,0)};
+$('prev').onclick=()=>{i--;show();scrollTo(0,0)};
+$('next').onclick=()=>{if(i<Q.length-1){i++;show();scrollTo(0,0)}else finish()};
+function finish(){
+  $('quiz').classList.add('hide');$('res').classList.remove('hide');
+  let s=0,h='';
+  Q.forEach((q,k)=>{
+    const ok=A[k]===q.ans;if(ok)s++;
+    if(ok) h+='<div class="fb ok"><h3>السؤال '+(k+1)+': إجابة صحيحة ✓</h3><div>'+q.why+'</div></div>';
+    else h+='<div class="fb no"><h3>السؤال '+(k+1)+'</h3><div class="q" style="font-size:20px">'+q.q+'</div><div class="pic">'+q.img+'</div><div>إجابتك: '+L[A[k]]+') '+q.opts[A[k]]+'</div><div><b>محاولة جيدة، لكن</b> الإجابة الصحيحة هي: '+L[q.ans]+') '+q.opts[q.ans]+'.<br>'+q.why+'</div></div>';
+  });
+  $('sc').textContent='نتيجتك: '+s+' من '+Q.length;
+  $('msg').textContent=s===Q.length?'أحسنت! أجبت عن جميع الأسئلة إجابة صحيحة.':s>=4?'أداء جيد. راجع الأسئلة التي أخطأت فيها أدناه.':'راجع الشرح أدناه ثم أعد المحاولة، وستتحسن نتيجتك.';
+  $('fbs').innerHTML=h;scrollTo(0,0);
+}
+$('again').onclick=()=>{A.fill(null);i=0;$('res').classList.add('hide');$('start').classList.remove('hide');scrollTo(0,0)};
+</script>
+</body>
+</html>
