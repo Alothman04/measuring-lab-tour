@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقويم المسار الثالث: قياس المادة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1a1a1a;font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:21px;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:16px}
+header{background:#0b4f8a;color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;font-size:19px}
+.card{background:#fff;border:2px solid #c5cdd5;border-radius:10px;padding:18px;margin-top:16px}
+.bar{height:12px;background:#dde3e9;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:#0b4f8a;width:0}
+.pic{background:#fff;border:2px solid #c5cdd5;border-radius:8px;padding:8px;margin:12px 0;text-align:center}
+.pic svg{direction:ltr;width:100%;max-width:560px;height:auto}
+.q{font-size:23px;font-weight:bold;margin:8px 0}
+label.opt{display:flex;align-items:center;gap:12px;min-height:60px;border:2px solid #8a96a3;border-radius:10px;padding:10px 14px;margin:10px 0;cursor:pointer;background:#fff}
+label.opt input{width:26px;height:26px;flex:none;accent-color:#0b4f8a}
+label.opt.sel{border-color:#0b4f8a;background:#e6f0fa}
+.nav{display:flex;gap:12px;margin-top:16px}
+button{font:inherit;min-height:58px;padding:10px 22px;border-radius:10px;border:2px solid #0b4f8a;background:#0b4f8a;color:#fff;cursor:pointer;flex:1}
+button.sec{background:#fff;color:#0b4f8a}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,label.opt:focus-within{outline:4px solid #f2a900;outline-offset:2px}
+.score{font-size:30px;font-weight:bold;text-align:center;margin:6px 0}
+.fb{border-right:8px solid;border-radius:6px;padding:10px 14px;margin-top:12px}
+.fb.ok{border-color:#1b7a3a;background:#eaf6ee}
+.fb.no{border-color:#b45309;background:#fdf3e4}
+.fb h3{margin:0 0 4px;font-size:21px}
+.fb .pic{margin:8px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>تقويم المسار الثالث</h1><p>تحدي خبراء القياس: الحجم والحرارة والوحدات</p></header>
+<main>
+<section id="start" class="card">
+<p>هذا التقويم يتكوّن من 6 أسئلة تقيس ما تعلّمته في مسار الإثراء: <b>حجم الجسم الصلب بالماء، وقراءة ميزان الحرارة، واختيار الأداة والوحدة المناسبة</b>.</p>
+<p>اقرأ كل سؤال وانظر إلى الصورة جيدًا، ثم اختر إجابة واحدة. في النهاية ستظهر نتيجتك وشرح الأسئلة التي أخطأت فيها.</p>
+<div class="nav"><button id="go">ابدأ التقويم</button></div>
+</section>
+<section id="quiz" class="card hide" aria-live="polite">
+<div id="prog"></div><div class="bar"><i id="fill"></i></div>
+<div class="pic" id="pic"></div>
+<div class="q" id="qt"></div>
+<div id="opts" role="radiogroup" aria-labelledby="qt"></div>
+<div class="nav"><button class="sec" id="prev">السابق</button><button id="next">التالي</button></div>
+</section>
+<section id="res" class="hide">
+<div class="card"><div class="score" id="sc"></div><p id="msg" style="text-align:center;margin:0"></p></div>
+<div id="fbs"></div>
+<div class="nav"><button id="again">إعادة المحاولة</button></div>
+</section>
+</main>
+<script>
+const F='font-family="Tahoma,Arial,sans-serif"';
+const sv=(vb,al,b)=>`<svg viewBox="${vb}" role="img" aria-label="${al}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+function cup(cx,top,bot,w,level,sc,label){let ppm=(bot-top)/200,L=cx-w/2,R=cx+w/2,s='';
+if(level!=null){let y=bot-level*ppm;s+=`<rect x="${L}" y="${y}" width="${w}" height="${bot-y}" fill="#6db8f2"/><line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="#1f6fb2" stroke-width="3"/>`}
+s+=`<path d="M${L} ${top-10} L${L} ${bot} L${R} ${bot} L${R} ${top-10}" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round"/>`;
+if(sc)for(let v=0;v<=200;v+=10){let y=bot-v*ppm;if(v%50==0)s+=`<line x1="${R}" y1="${y}" x2="${R-26}" y2="${y}" stroke="#222" stroke-width="3"/><text x="${R+8}" y="${y+7}" font-size="20" font-weight="bold" ${F} fill="#111">${v}</text>`;else s+=`<line x1="${R}" y1="${y}" x2="${R-14}" y2="${y}" stroke="#222" stroke-width="2"/>`}
+if(label)s+=`<text x="${cx}" y="${bot+34}" text-anchor="middle" font-size="26" font-weight="bold" ${F} fill="#111">${label}</text>`;return s}
+
+const stone=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="16" fill="#8d8f94" stroke="#222" stroke-width="3"/>`;
+function therm(cx,val,label){const top=30,bot=260,ppu=(bot-top)/60,y=bot-val*ppu;let s=`<rect x="${cx-12}" y="${top-6}" width="24" height="${bot-top+12}" rx="12" fill="#fff" stroke="#222" stroke-width="4"/><circle cx="${cx}" cy="${bot+22}" r="24" fill="#d12a2a" stroke="#222" stroke-width="4"/><rect x="${cx-7}" y="${y}" width="14" height="${bot+10-y}" fill="#d12a2a"/>`;
+for(let v=0;v<=60;v+=2){let yy=bot-v*ppu;if(v%10==0)s+=`<line x1="${cx+12}" y1="${yy}" x2="${cx+36}" y2="${yy}" stroke="#222" stroke-width="3"/><text x="${cx+42}" y="${yy+7}" font-size="20" font-weight="bold" ${F} fill="#111">${v}</text>`;else s+=`<line x1="${cx+12}" y1="${yy}" x2="${cx+26}" y2="${yy}" stroke="#222" stroke-width="2"/>`}
+if(label)s+=`<text x="${cx}" y="${bot+74}" text-anchor="middle" font-size="24" font-weight="bold" ${F} fill="#111">${label}</text>`;return s}
+const q1=()=>sv('0 0 640 380','كأسان مدرجتان: الأولى فيها ماء بمستوى 70 مل قبل وضع الحجر، والثانية بمستوى 130 مل بعد وضع الحجر',cup(140,40,310,110,70,1,'قبل وضع الحجر')+cup(450,40,310,110,130,1,'بعد وضع الحجر')+stone(450,294));
+const q2=()=>sv('0 0 780 380','ثلاث كؤوس مدرجة: الأولى بمستوى 80 مل بلا حجر، والثانية 110 مل بعد الحجر الأول، والثالثة 170 مل بعد الحجر الثاني',cup(120,40,310,100,80,1,'بلا حجر')+cup(390,40,310,100,110,1,'الحجر الأول')+stone(390,296)+cup(660,40,310,100,170,1,'الحجران')+stone(640,296)+stone(685,296));
+const q3=()=>sv('0 0 340 380','ميزان حرارة يبيّن 38 درجة سيليزية',therm(110,38,''));
+const q4=()=>sv('0 0 560 380','ميزانا حرارة: قراءة الصباح 16 درجة وقراءة الظهر 34 درجة',therm(130,16,'الصباح')+therm(400,34,'الظهر'));
+const q5=()=>sv('0 0 400 220','حجر صغير بجانب كأس مدرجة فيها ماء',`<ellipse cx="90" cy="150" rx="46" ry="30" fill="#8d8f94" stroke="#222" stroke-width="4"/><text x="90" y="205" text-anchor="middle" font-size="24" font-weight="bold" ${F} fill="#111">حجر صغير</text>`+`<path d="M260 30 L260 170 L350 170 L350 30" fill="none" stroke="#222" stroke-width="4"/><rect x="262" y="90" width="86" height="78" fill="#6db8f2"/><line x1="262" y1="90" x2="348" y2="90" stroke="#1f6fb2" stroke-width="3"/><text x="305" y="205" text-anchor="middle" font-size="24" font-weight="bold" ${F} fill="#111">كأس مدرجة</text>`);
+const q6=()=>sv('0 0 640 200','ثلاثة أشياء نريد قياسها: ملعب كرة القدم، وكيس أرز، وحساء ساخن',[['ملعب كرة القدم','#7bc47f',110],['كيس أرز','#e6c27a',320],['حساء ساخن','#e88a5a',530]].map(([t,c,x])=>`<rect x="${x-90}" y="40" width="180" height="100" rx="12" fill="${c}" stroke="#222" stroke-width="3"/><text x="${x}" y="100" text-anchor="middle" font-size="24" font-weight="bold" ${F} fill="#111">${t}</text>`).join(''));
+const Q=[
+{img:q1(),q:'وُضع حجر في الكأس المدرّجة، فارتفع مستوى الماء كما في الصورة. ما حجم الحجر؟',opts:['130 مل','70 مل','200 مل','60 مل'],ans:3,why:'حجم الحجر يساوي الفرق بين القراءتين. القراءة قبل الحجر 70 مل، وبعده 130 مل، فيكون الحجم 130 − 70 = 60 مل.'},
+{img:q2(),q:'وُضع حجران في الكأس واحدًا بعد الآخر كما في الصورة. ما حجم الحجر الثاني وحده؟',opts:['30 مل','90 مل','60 مل','170 مل'],ans:2,why:'قبل الحجر الثاني كان المستوى 110 مل، وبعده 170 مل، فحجم الحجر الثاني 170 − 110 = 60 مل. أما 30 مل فهي حجم الحجر الأول (110 − 80)، وأما 90 مل فهي حجم الحجرين معًا (170 − 80).'},
+{img:q3(),q:'يبيّن الميزان حرارة كوب ماء. الماء بارد إذا كانت حرارته أقل من 20 °س، ودافئ من 20 إلى 40 °س، وساخن إذا زادت على 40 °س. ما قراءة الميزان وحالة الماء؟',opts:['38 °س، والماء ساخن','42 °س، والماء ساخن','34 °س، والماء دافئ','38 °س، والماء دافئ'],ans:3,why:'الخط الأحمر فوق الرقم 30 بأربع علامات صغيرة، وكل علامة تساوي درجتين، فالقراءة 30 + 8 = 38 °س. وهي أقل من 40، لذا الماء دافئ وليس ساخنًا.'},
+{img:q4(),q:'قسنا حرارة الجو في الصباح وفي الظهر كما في الصورة. بكم درجة ارتفعت الحرارة؟',opts:['50 °س','16 °س','18 °س','20 °س'],ans:2,why:'قراءة الصباح 16 °س، وقراءة الظهر 34 °س (30 + 4). الارتفاع هو الفرق بينهما: 34 − 16 = 18 °س.'},
+{img:q5(),q:'نريد معرفة حجم حجر صغير لا نستطيع صبّه في الكأس. ما الطريقة الصحيحة؟',opts:['نزن الحجر بالميزان، ونكتب الكتلة بالغرام','نقيس طوله بالمسطرة، ونكتب الطول بالسنتيمتر','نضعه في كأس مدرّجة فيها ماء، ونقرأ مستوى الماء الجديد فقط','نضعه في كأس مدرّجة فيها ماء، ونطرح قراءة الماء قبله من قراءته بعده'],ans:3,why:'حجم الجسم الصلب نقيسه بإزاحة الماء: نقرأ مستوى الماء قبل الحجر وبعده ونطرح القراءتين، والوحدة المليلتر. الميزان يقيس الكتلة، والمسطرة تقيس الطول، وقراءة المستوى الجديد وحدها لا تعطي الحجم.'},
+{img:q6(),q:'أي مجموعة اختارت الأداة والوحدة المناسبتين لكل قياس؟',opts:['الملعب: مسطرة (سم) | كيس الأرز: ميزان (كجم) | الحساء: ميزان حرارة (°س)','الملعب: شريط قياس (م) | كيس الأرز: كأس مدرّجة (مل) | الحساء: ميزان حرارة (°س)','الملعب: شريط قياس (م) | كيس الأرز: ميزان (كجم) | الحساء: ميزان حرارة (°س)','الملعب: شريط قياس (م) | كيس الأرز: ميزان (كجم) | الحساء: كأس مدرّجة (مل)'],ans:2,why:'الملعب طويل جدًا فنقيسه بشريط القياس بالمتر. كيس الأرز ثقيل فنقيس كتلته بالميزان بالكيلوجرام. وسخونة الحساء هي درجة حرارته فنقيسها بميزان الحرارة بالدرجة السيليزية (°س).'}];
+
+const L=['أ','ب','ج','د'];
+const A=new Array(Q.length).fill(null);let i=0;
+const $=id=>document.getElementById(id);
+function show(){
+  const q=Q[i];
+  $('prog').textContent='السؤال '+(i+1)+' من '+Q.length;
+  $('fill').style.width=((i+1)/Q.length*100)+'%';
+  $('pic').innerHTML=q.img;$('qt').textContent=q.q;
+  $('opts').innerHTML=q.opts.map((o,k)=>'<label class="opt'+(A[i]===k?' sel':'')+'"><input type="radio" name="o" value="'+k+'"'+(A[i]===k?' checked':'')+'><span>'+L[k]+') '+o+'</span></label>').join('');
+  document.querySelectorAll('#opts input').forEach(r=>r.onchange=()=>{A[i]=+r.value;show();$('opts').querySelector('input:checked').focus()});
+  $('prev').disabled=i===0;
+  $('next').textContent=i===Q.length-1?'إنهاء وعرض النتيجة':'التالي';
+  $('next').disabled=A[i]===null;
+}
+$('go').onclick=()=>{$('start').classList.add('hide');$('quiz').classList.remove('hide');i=0;show();scrollTo(0,0)};
+$('prev').onclick=()=>{i--;show();scrollTo(0,0)};
+$('next').onclick=()=>{if(i<Q.length-1){i++;show();scrollTo(0,0)}else finish()};
+function finish(){
+  $('quiz').classList.add('hide');$('res').classList.remove('hide');
+  let s=0,h='';
+  Q.forEach((q,k)=>{
+    const ok=A[k]===q.ans;if(ok)s++;
+    if(ok) h+='<div class="fb ok"><h3>السؤال '+(k+1)+': إجابة صحيحة ✓</h3><div>'+q.why+'</div></div>';
+    else h+='<div class="fb no"><h3>السؤال '+(k+1)+'</h3><div class="q" style="font-size:20px">'+q.q+'</div><div class="pic">'+q.img+'</div><div>إجابتك: '+L[A[k]]+') '+q.opts[A[k]]+'</div><div><b>محاولة جيدة، لكن</b> الإجابة الصحيحة هي: '+L[q.ans]+') '+q.opts[q.ans]+'.<br>'+q.why+'</div></div>';
+  });
+  $('sc').textContent='نتيجتك: '+s+' من '+Q.length;
+  $('msg').textContent=s===Q.length?'أحسنت! أجبت عن جميع الأسئلة إجابة صحيحة.':s>=5?'ممتاز! أنت خبير في القياس.':s>=4?'أداء جيد. راجع الأسئلة التي أخطأت فيها أدناه.':'راجع الشرح أدناه ثم أعد المحاولة، وستتحسن نتيجتك.';
+  $('fbs').innerHTML=h;scrollTo(0,0);
+}
+$('again').onclick=()=>{A.fill(null);i=0;$('res').classList.add('hide');$('start').classList.remove('hide');scrollTo(0,0)};
+</script>
+</body>
+</html>
