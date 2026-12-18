@@ -189,10 +189,21 @@ const syncStyles=()=>{
   document.body.classList.remove('m-vis','m-aud','m-kin');document.body.classList.add('m-'+mode);
   $('bigbtn').setAttribute('aria-pressed',big);document.body.classList.toggle('big',big);
 };
-const setMode=k=>{mode=k;syncStyles();if(k!=='aud')window.speechSynthesis&&speechSynthesis.cancel();if(!$('quiz').classList.contains('hide'))enterStep(!$('stepB').classList.contains('hide')?'B':'A',true)};
+const setMode=k=>{mode=k;syncStyles();if(k!=='aud')stopSay();if(!$('quiz').classList.contains('hide'))enterStep(!$('stepB').classList.contains('hide')?'B':'A',true)};
 $('bigbtn').onclick=()=>{big=!big;syncStyles()};
 /* قراءة صوتية (إن توفرت أصوات عربية في الجهاز) */
-const say=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+let au=null;
+const stopSay=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){} if(au){au.pause();au=null}};
+const say=t=>{
+  stopSay();
+  const arV=window.speechSynthesis?speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang)):null;
+  if(arV){try{const u=new SpeechSynthesisUtterance(t);u.voice=arV;u.lang=arV.lang;u.rate=.85;setTimeout(()=>speechSynthesis.speak(u),80);return}catch(e){}}
+  /* لا يوجد صوت عربي في الجهاز: نستعمل ملف صوتي عبر الإنترنت */
+  au=new Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ar&q='+encodeURIComponent(t));
+  au.onerror=()=>{[$('lis1'),$('lis2')].forEach(b=>b.lastChild.textContent=' الصوت غير متوفر على هذا الجهاز')};
+  au.play().catch(()=>{});
+};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 $('lis1').onclick=()=>say(Q[i].q+' ما الأداة المناسبة؟ المسطرة، أو الكأس المدرجة، أو الميزان.');
 $('lis2').onclick=()=>say('ما الوحدة المناسبة؟ '+Q[i].un.join('، أو '));
 
